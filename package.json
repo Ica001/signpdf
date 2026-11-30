@@ -1,0 +1,18 @@
+{
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file=.env --max-old-space-size=128 src/index.js",
+    "dev": "node --env-file=.env --watch src/index.js"
+  },
+  "name": "pdfkit",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@hono/node-server": "^2.1.6",
+    "hono": "^4.13.17"
+  }
+}
