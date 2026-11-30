@@ -12,6 +12,7 @@ import { authMiddleware, getToken } from "./auth/index.js";
 import { db } from "./db.js";
 
 const scrypt = promisify(scryptCallback);
+const freeDownloadsEnabled = true;
 const app = new Hono();
 app.use(
   "*",
@@ -122,36 +123,29 @@ app.get("/me", (c) => {
     return c.json({ error: "Utilizatorul nu există." }, 404);
   }
 
-  return c.json({ ok: true, userId, tokens: user.tokens });
+  return c.json({
+    ok: true,
+    userId,
+    tokens: user.tokens,
+    hasTokens: freeDownloadsEnabled || user.tokens > 0,
+  });
 });
 
 app.post("/tokens/use", (c) => {
   const userId = Number(c.get("userId"));
-  const result = db
-    .prepare(
-      "UPDATE users SET tokens = tokens - 1 WHERE id = ? AND COALESCE(tokens, 0) > 0",
-    )
-    .run(userId);
-
-  if (result.changes === 0) {
-    const user = db.prepare("SELECT 1 FROM users WHERE id = ?").get(userId);
-    if (!user) {
-      return c.json({ error: "Utilizatorul nu există." }, 404);
-    }
-
-    return c.json(
-      {
-        code: "TOKENS_REQUIRED",
-        message: "Nu mai ai tokeni. Cumpără un pachet pentru a continua.",
-      },
-      402,
-    );
-  }
-
   const user = db
     .prepare("SELECT COALESCE(tokens, 0) AS tokens FROM users WHERE id = ?")
     .get(userId);
-  return c.json({ ok: true, tokens: user.tokens });
+
+  if (!user) {
+    return c.json({ error: "Utilizatorul nu există." }, 404);
+  }
+
+  return c.json({
+    ok: true,
+    tokens: user.tokens,
+    hasTokens: freeDownloadsEnabled || user.tokens > 0,
+  });
 });
 
 app.post("/user", async (c) => {
@@ -222,7 +216,12 @@ app.post("/login", async (c) => {
   // 5. Emite un access token și returnează datele utilizatorului.
   return c.json({
     ok: true,
-    user: { id: user.id, email: user.email, tokens: user.tokens },
+    user: {
+      id: user.id,
+      email: user.email,
+      tokens: user.tokens,
+      hasTokens: freeDownloadsEnabled || user.tokens > 0,
+    },
     token: getToken(user.id),
   });
 });
