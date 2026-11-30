@@ -10,22 +10,41 @@ import {
 import { promisify } from "node:util";
 import { authMiddleware, getToken } from "./auth/index.js";
 import { db } from "./db.js";
+import { serveStatic } from "@hono/node-server/serve-static";
+import { createIncrementRouter } from "./increment.js";
 
 const scrypt = promisify(scryptCallback);
 const freeDownloadsEnabled = true;
 const app = new Hono();
+const allowedOrigins = [
+  "https://apdfsign.com",
+  "https://www.apdfsign.com",
+  "http://localhost:5173",
+];
+
 app.use(
   "*",
   cors({
-    origin: "http://localhost:5173",
+    origin: (origin) => (allowedOrigins.includes(origin) ? origin : null),
     allowHeaders: ["Content-Type", "Authorization"],
     allowMethods: ["GET", "POST", "OPTIONS"],
     exposeHeaders: ["X-Access-Token"],
   }),
 );
-app.use("*", authMiddleware);
 
-app.get("/", (c) => c.json({ ok: true }));
+// Frontend: fișierele din dist (trebuie ÎNAINTE de authMiddleware)
+app.use("*", serveStatic({ root: "./dist" }));
+
+// Fallback pentru rute de frontend (React Router etc.)
+app.get("*", (c, next) => {
+  if (c.req.path === "/me" || c.req.path === "/health") return next();
+  return serveStatic({ path: "./dist/index.html" })(c, next);
+});
+
+app.use("*", authMiddleware);
+app.route("/", createIncrementRouter(db));
+
+app.get("/health", (c) => c.json({ ok: true }));
 
 app.post("/webhook/paddle", async (c) => {
   const webhookSecret = process.env.PADDLE_WEBHOOK_SECRET;
@@ -107,9 +126,7 @@ app.post("/webhook/paddle", async (c) => {
     return c.json({ error: "Utilizatorul asociat plății nu există." }, 404);
   }
 
-  console.log(
-    `Paddle: user ${userId} a primit ${tokensToAdd} token(uri).`,
-  );
+  console.log(`Paddle: user ${userId} a primit ${tokensToAdd} token(uri).`);
   return c.json({ received: true });
 });
 
@@ -126,7 +143,7 @@ app.get("/me", (c) => {
   return c.json({
     ok: true,
     userId,
-    tokens: user.tokens,
+    tokens: freeDownloadsEnabled ? Math.max(1, user.tokens) : user.tokens,
     hasTokens: freeDownloadsEnabled || user.tokens > 0,
   });
 });
@@ -143,7 +160,7 @@ app.post("/tokens/use", (c) => {
 
   return c.json({
     ok: true,
-    tokens: user.tokens,
+    tokens: freeDownloadsEnabled ? Math.max(1, user.tokens) : user.tokens,
     hasTokens: freeDownloadsEnabled || user.tokens > 0,
   });
 });
@@ -219,7 +236,7 @@ app.post("/login", async (c) => {
     user: {
       id: user.id,
       email: user.email,
-      tokens: user.tokens,
+      tokens: freeDownloadsEnabled ? Math.max(1, user.tokens) : user.tokens,
       hasTokens: freeDownloadsEnabled || user.tokens > 0,
     },
     token: getToken(user.id),

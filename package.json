@@ -2,7 +2,8 @@
   "type": "module",
   "scripts": {
     "start": "node --env-file=.env --max-old-space-size=128 src/index.js",
-    "dev": "node --env-file=.env --watch src/index.js"
+    "dev": "node --env-file=.env --watch src/index.js",
+    "test": "node --test"
   },
   "name": "pdfkit",
   "version": "1.0.0",

@@ -10,7 +10,13 @@ if (
 }
 
 const accessTokenLifetime = 15 * 60;
-const publicPaths = new Set(["/", "/user", "/login", "/webhook/paddle"]);
+const publicPaths = new Set([
+  "/",
+  "/user",
+  "/login",
+  "/webhook/paddle",
+  "/increment",
+]);
 
 function signToken(payload) {
   const header = Buffer.from(
