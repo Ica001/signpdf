@@ -1,0 +1,20 @@
+# apdfsign.com
+
+apdfsign.com is a free browser-based PDF signing tool. PDF files and signature images are processed locally in the visitor's browser and are not uploaded to the service.
+
+## Main pages
+- English: https://apdfsign.com/
+- Romanian: https://apdfsign.com/ro/
+- French: https://apdfsign.com/fr/
+- Spanish: https://apdfsign.com/es/
+- Privacy: https://apdfsign.com/privacy/
+- Confidențialitate: https://apdfsign.com/ro/privacy/
+- Confidentialité: https://apdfsign.com/fr/privacy/
+- Privacidad: https://apdfsign.com/es/privacy/
+- About: https://apdfsign.com/about/
+- Despre: https://apdfsign.com/ro/about/
+- À propos: https://apdfsign.com/fr/about/
+- Acerca de: https://apdfsign.com/es/about/
+- Sitemap: https://apdfsign.com/sitemap.xml
+
+Signing adds a visual signature image to a PDF. It does not create a qualified electronic signature.
